@@ -7,9 +7,9 @@ import os
 import sqlite3
 from contextlib import contextmanager
 
-from appdir import app_dir
+from appdir import data_dir
 
-DB_PATH = os.path.join(app_dir(), "gwtools.db")
+DB_PATH = os.path.join(data_dir(), "gwtools.db")
 
 
 @contextmanager

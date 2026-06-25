@@ -25,12 +25,12 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
-from appdir import app_dir
+from appdir import data_dir
 from config import Config
 
 # Scope the *operator's* sign-in needs to call the IAM Credentials API.
 _CLOUD_SCOPE = ["https://www.googleapis.com/auth/cloud-platform"]
-_TOKEN_PATH = os.path.join(app_dir(), "token.json")
+_TOKEN_PATH = os.path.join(data_dir(), "token.json")
 _TOKEN_URI = "https://oauth2.googleapis.com/token"
 
 _source: Credentials | None = None

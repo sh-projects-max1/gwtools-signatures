@@ -1,7 +1,12 @@
 name: Build macOS app
 
-# Builds the portable signature tool for macOS on GitHub's macOS runners.
-# Run it from the Actions tab (Run workflow), or it runs automatically on push.
+# Builds a self-contained macOS .app for the J&J tenant: config.json and
+# oauth_client.json are injected from repo secrets at build time and baked into
+# the bundle, so the end user just double-clicks and signs in once.
+#
+# Required repo secrets (Settings → Secrets and variables → Actions):
+#   APP_CONFIG_JSON    – the full contents of config.json (tenant values)
+#   OAUTH_CLIENT_JSON  – the full contents of oauth_client.json (Desktop client)
 on:
   workflow_dispatch: {}
   push:
@@ -30,18 +35,28 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: Build binary
-        run: pyinstaller build.spec
-
-      - name: Stage package
+      - name: Bake in config + OAuth client (from secrets)
+        env:
+          APP_CONFIG_JSON: ${{ secrets.APP_CONFIG_JSON }}
+          OAUTH_CLIENT_JSON: ${{ secrets.OAUTH_CLIENT_JSON }}
         run: |
-          mkdir -p package
-          cp dist/gwtools-signatures package/
-          cp run.command README.md START-HERE.txt config.example.json package/
-          chmod +x package/gwtools-signatures package/run.command
+          if [ -z "$APP_CONFIG_JSON" ] || [ -z "$OAUTH_CLIENT_JSON" ]; then
+            echo "::error::Set the APP_CONFIG_JSON and OAUTH_CLIENT_JSON repo secrets first (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          printf '%s' "$APP_CONFIG_JSON" > config.json
+          printf '%s' "$OAUTH_CLIENT_JSON" > oauth_client.json
+
+      - name: Build .app
+        run: pyinstaller build-macos.spec
+
+      - name: Zip the .app (ditto preserves bundle structure + perms)
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "Signature Manager.app" "../SignatureManager-${{ matrix.arch }}.zip"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gwtools-signatures-macos-${{ matrix.arch }}
-          path: package/
+          name: SignatureManager-macos-${{ matrix.arch }}
+          path: SignatureManager-${{ matrix.arch }}.zip

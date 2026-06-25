@@ -10,9 +10,16 @@ the service account named here.
 import json
 import os
 
-from appdir import app_dir
+from appdir import app_dir, resource_dir
 
-CONFIG_PATH = os.path.join(app_dir(), "config.json")
+
+def _config_path() -> str:
+    """Prefer config.json beside the exe (portable), else the baked-in copy."""
+    beside = os.path.join(app_dir(), "config.json")
+    return beside if os.path.exists(beside) else os.path.join(resource_dir(), "config.json")
+
+
+CONFIG_PATH = _config_path()
 
 
 def _load() -> dict:
@@ -37,10 +44,14 @@ class Config:
     # The service account that is authorized for domain-wide delegation in the
     # tenant's Admin Console. Impersonated keylessly via signJwt.
     SERVICE_ACCOUNT_EMAIL = _data.get("service_account_email", "")
-    # OAuth client (Desktop type) used for the operator sign-in. Relative paths
-    # resolve against the app folder.
+    # OAuth client (Desktop type) used for the operator sign-in. Absolute paths
+    # are used as-is; relative paths prefer beside-the-exe, else the baked-in copy.
     _oauth = _data.get("oauth_client_file", "oauth_client.json")
-    OAUTH_CLIENT_FILE = _oauth if os.path.isabs(_oauth) else os.path.join(app_dir(), _oauth)
+    if os.path.isabs(_oauth):
+        OAUTH_CLIENT_FILE = _oauth
+    else:
+        _beside = os.path.join(app_dir(), _oauth)
+        OAUTH_CLIENT_FILE = _beside if os.path.exists(_beside) else os.path.join(resource_dir(), _oauth)
     # Optional OU filter for "apply to all". Blank = every non-suspended user.
     STAFF_OU_PATH = _data.get("staff_ou_path", "")
     # Only used to sign Flask flash-message cookies on localhost.
