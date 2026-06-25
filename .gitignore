@@ -1,0 +1,15 @@
+# Build / venv
+.venv/
+build/
+dist/
+*.spec.bak
+__pycache__/
+*.pyc
+
+# Per-deployment runtime files (must NOT be committed — secrets / local state)
+config.json
+service-account.json
+oauth_client.json
+token.json
+*.db
+release/

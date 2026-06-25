@@ -1,0 +1,34 @@
+{% if users %}
+<div class="card shadow-sm">
+    <div class="list-group list-group-flush rounded">
+        {% for user in users %}
+        <div class="list-group-item py-3">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <div class="fw-semibold">{{ user.name.fullName }}</div>
+                    <div class="text-muted small">{{ user.primaryEmail }}</div>
+                    {% if user.organizations %}
+                    <div class="text-secondary" style="font-size:.8rem;">
+                        {{ user.organizations[0].title | default('') }}
+                        {% if user.organizations[0].department | default('') %}
+                        &middot; {{ user.organizations[0].department }}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2 flex-shrink-0">
+                    <a href="/user/{{ user.primaryEmail }}/signature" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil-square"></i> Signature
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% elif query %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-person-x fs-2 d-block mb-2"></i>
+    No users found for "<strong>{{ query }}</strong>"
+</div>
+{% endif %}

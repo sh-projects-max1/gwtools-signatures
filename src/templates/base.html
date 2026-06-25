@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Signatures{% endblock %} — GW Tools</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+    <style>
+        body { background: #f4f6f9; }
+        .navbar-brand { font-weight: 700; letter-spacing: -.3px; }
+        .card { border: 0; }
+    </style>
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-dark navbar-expand-lg mb-4" style="background:#1a1a2e;">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="bi bi-envelope-check-fill me-2"></i>Signature Manager</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link" href="/"><i class="bi bi-search me-1"></i>User Search</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/templates"><i class="bi bi-file-earmark-text me-1"></i>Signature Templates</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

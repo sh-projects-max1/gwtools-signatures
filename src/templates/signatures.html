@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Signature — {{ user.name.fullName }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">User Search</a></li>
+        <li class="breadcrumb-item active">{{ user.name.fullName }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8 col-lg-7">
+
+        <!-- User card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div>
+                    <h5 class="mb-0">{{ user.name.fullName }}</h5>
+                    <div class="text-muted small">{{ user.primaryEmail }}</div>
+                    {% if user.organizations %}
+                    <div class="text-secondary" style="font-size:.8rem;">
+                        {{ user.organizations[0].title | default('') }}
+                        {% if user.organizations[0].department | default('') %}
+                        &middot; {{ user.organizations[0].department }}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Apply active template -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-lightning me-1"></i> Apply Active Template
+            </div>
+            <div class="card-body">
+                {% if active_template %}
+                <p class="mb-3">
+                    Active template: <strong>{{ active_template.name }}</strong>
+                </p>
+                <form method="POST" action="/user/{{ user.primaryEmail }}/signature/apply">
+                    <button class="btn btn-primary">
+                        <i class="bi bi-arrow-right-circle me-1"></i>Apply to this user now
+                    </button>
+                </form>
+                <div class="form-text mt-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    This applies only to <strong>{{ user.primaryEmail }}</strong>. To update everyone at once, use
+                    <a href="/templates">Apply to all users</a> on the Templates page.
+                </div>
+                {% else %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    No active template set.
+                    <a href="/templates" class="alert-link">Go to Signature Templates</a> to create and activate one.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preview with this user's real data -->
+        {% if preview_sig %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-eye me-1"></i> Preview — rendered with {{ user.name.fullName }}'s data
+            </div>
+            <div class="card-body">
+                <div class="border rounded p-3 bg-white">
+                    {{ preview_sig | safe }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Current signature preview -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-eye me-1"></i> Current Signature
+            </div>
+            <div class="card-body">
+                {% if current_sig %}
+                <div class="border rounded p-3 bg-white" style="min-height:80px;">
+                    {{ current_sig | safe }}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0"><i class="bi bi-dash-circle me-1"></i>No signature set on this account.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+GW TOOLS - SIGNATURE MANAGER (portable, keyless sign-in)
+========================================================
+
+THREE STEPS TO RUN
+------------------
+
+1. Put the OAuth client file in THIS folder, named exactly:
+       oauth_client.json
+   (You download this once from Google Cloud - see README.md, "Create the
+    OAuth client for sign-in".)
+
+2. Open config.json and fill in the tenant's details:
+       google_domain          e.g. "thetenant.com"
+       google_admin_email     an admin in that tenant (used to read the directory)
+       service_account_email  the service account, e.g.
+                              signature-tool@PROJECT_ID.iam.gserviceaccount.com
+       (leave oauth_client_file and staff_ou_path as they are unless you know
+        otherwise)
+
+3. Double-click gwtools-signatures.exe
+       - First time: a browser opens to "Sign in with Google".
+         Sign in with the admin account that was granted
+         "Service Account Token Creator" on the service account.
+       - After that the sign-in is remembered (token.json) - no key file anywhere.
+       - A black console window shows a http://127.0.0.1:... address and your
+         browser opens to the tool. Leave the console window OPEN while you work.
+
+
+NOTES
+-----
+- The exe will NOT start until config.json is filled in and oauth_client.json is
+  present. If something's missing it prints what's wrong and waits.
+
+- Windows may show a blue "Windows protected your PC" box the first time
+  (the exe isn't code-signed). Click "More info" -> "Run anyway".
+
+- Files that appear automatically and should stay with the folder:
+       token.json   your cached sign-in (treat like a password)
+       gwtools.db   your saved signature templates
+
+- To hand the tool to a different person, delete token.json first so they sign
+  in as themselves.
+
+- This whole folder is portable. Copy it to another PC and it works the same.
+
+Full setup details (creating the service account, granting Token Creator,
+authorizing scopes, making the OAuth client) are in README.md.

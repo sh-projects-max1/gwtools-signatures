@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{% if template %}Edit: {{ template.name }}{% else %}New Template{% endif %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/templates">Signature Templates</a></li>
+        <li class="breadcrumb-item active">
+            {% if template %}Edit: {{ template.name }}{% else %}New Template{% endif %}
+        </li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Editor -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">
+                {% if template %}Edit Template{% else %}New Template{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="POST" id="tmplForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Template Name</label>
+                        <input type="text" name="name" class="form-control"
+                               value="{{ template.name if template else '' }}"
+                               placeholder="e.g. Standard Staff Signature" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">HTML Content</label>
+                        <textarea name="html_body" id="htmlBody" class="form-control font-monospace"
+                                  rows="14" required
+                                  oninput="updatePreview()">{{ template.html_body if template else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1">Insert variable:</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for v in ['first_name','last_name','full_name','job_title','department','phone','mobile','email','address'] %}
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                    style="font-size:.75rem; font-family:monospace;"
+                                    data-varname="{{ v }}"
+                                    onclick="insertVar(this.getAttribute('data-varname'))">
+                                {{ '{{' + v + '}}' }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Save
+                        </button>
+                        <a href="/templates" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-eye me-1"></i>Live Preview
+                <span class="text-muted fw-normal small ms-1">(sample data)</span>
+            </div>
+            <div class="card-body">
+                <div id="preview" class="border rounded p-3 bg-white" style="min-height:100px;"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold small">Sample data used in preview</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-borderless mb-0" style="font-size:.85rem;">
+                    <tbody>
+                        {% set sample = [
+                            ('first_name','Jane'),
+                            ('last_name','Smith'),
+                            ('full_name','Jane Smith'),
+                            ('job_title','Senior Consultant'),
+                            ('department','Operations'),
+                            ('phone','+61 7 3000 0000'),
+                            ('mobile','0400 000 000'),
+                            ('email','jane.smith@example.com'),
+                            ('address','Level 1, 100 Example St, Brisbane QLD 4000')
+                        ] %}
+                        {% for key, val in sample %}
+                        <tr>
+                            <td class="text-muted ps-3" style="width:40%">{{ '{{' + key + '}}' }}</td>
+                            <td>{{ val }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% raw %}
+<script>
+const SAMPLE = {
+    first_name: 'Jane',
+    last_name:  'Smith',
+    full_name:  'Jane Smith',
+    job_title:  'Senior Consultant',
+    department: 'Operations',
+    phone:      '+61 7 3000 0000',
+    mobile:     '0400 000 000',
+    email:      'jane.smith@example.com',
+    address:    'Level 1, 100 Example St, Brisbane QLD 4000',
+};
+
+function insertVar(varName) {
+    const tag = '{{' + varName + '}}';
+    const ta = document.getElementById('htmlBody');
+    const start = ta.selectionStart;
+    const end   = ta.selectionEnd;
+    ta.value = ta.value.slice(0, start) + tag + ta.value.slice(end);
+    ta.selectionStart = ta.selectionEnd = start + tag.length;
+    ta.focus();
+    updatePreview();
+}
+
+function updatePreview() {
+    let html = document.getElementById('htmlBody').value;
+    for (const [k, v] of Object.entries(SAMPLE)) {
+        html = html.replaceAll('{{' + k + '}}', v);
+    }
+    document.getElementById('preview').innerHTML = html;
+}
+
+updatePreview();
+</script>
+{% endraw %}
+{% endblock %}

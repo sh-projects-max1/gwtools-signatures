@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}User Search{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body p-4">
+                <h5 class="mb-3"><i class="bi bi-people me-2"></i>Find a Google Workspace User</h5>
+                <input
+                    type="text"
+                    class="form-control form-control-lg"
+                    placeholder="Start typing a name or email address…"
+                    name="q"
+                    autocomplete="off"
+                    autofocus
+                    hx-get="/search"
+                    hx-target="#results"
+                    hx-trigger="keyup changed delay:350ms, search"
+                >
+            </div>
+        </div>
+        <div id="results"></div>
+    </div>
+</div>
+{% endblock %}

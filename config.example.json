@@ -1,0 +1,7 @@
+{
+  "google_domain": "example.com.au",
+  "google_admin_email": "admin@example.com.au",
+  "service_account_email": "signature-tool@PROJECT_ID.iam.gserviceaccount.com",
+  "oauth_client_file": "oauth_client.json",
+  "staff_ou_path": ""
+}
