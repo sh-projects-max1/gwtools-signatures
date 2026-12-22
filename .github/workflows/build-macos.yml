@@ -18,9 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-13      # Intel Macs (x86_64)
+          # the oldest macOS GitHub still hosts: a PyInstaller app runs on the macOS it was built on or newer
+          - runner: macos-15-intel   # Intel Macs (x86_64)
             arch: intel
-          - runner: macos-14      # Apple Silicon Macs (arm64, M1/M2/M3…)
+          - runner: macos-15         # Apple Silicon Macs (arm64, M1/M2/M3…)
             arch: apple-silicon
     runs-on: ${{ matrix.runner }}
     steps:
@@ -56,7 +57,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "Signature Manager.app" "../SignatureManager-${{ matrix.arch }}.zip"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SignatureManager-macos-${{ matrix.arch }}
           path: SignatureManager-${{ matrix.arch }}.zip
