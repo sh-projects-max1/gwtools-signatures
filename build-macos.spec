@@ -22,18 +22,17 @@ a = Analysis(
 
 pyz = PYZ(a.pure)
 
+# onedir, not onefile: PyInstaller 7 refuses a one-file .app (a bundle is a folder anyway)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='gwtools-signatures',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    runtime_tmpdir=None,
     console=False,            # windowed: no Terminal window for the end user
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -42,8 +41,17 @@ exe = EXE(
     entitlements_file=None,
 )
 
-app = BUNDLE(
+coll = COLLECT(
     exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    name='gwtools-signatures',
+)
+
+app = BUNDLE(
+    coll,
     name='Signature Manager.app',
     icon=None,
     bundle_identifier='au.com.jnjconcretecutting.signaturemanager',

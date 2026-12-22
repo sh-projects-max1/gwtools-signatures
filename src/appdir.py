@@ -25,7 +25,7 @@ def app_dir() -> str:
 def resource_dir() -> str:
     """Read-only bundled resources (templates + baked-in config/oauth).
 
-    PyInstaller extracts these to ``sys._MEIPASS`` at runtime.
+    ``sys._MEIPASS``: inside the .app bundle (macOS onedir) or PyInstaller's extraction folder (onefile).
     """
     return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 
